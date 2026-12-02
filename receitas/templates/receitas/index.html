@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Caderno de Receitas</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 700px;
+            margin: 30px auto;
+            padding: 0 15px;
+        }
+        input {
+            padding: 6px;
+            margin: 4px 4px 4px 0;
+        }
+        button {
+            padding: 6px 10px;
+            margin-left: 6px;
+            cursor: pointer;
+        }
+        li {
+            margin: 8px 0;
+        }
+        .favorita {
+            font-weight: bold;
+        }
+        #mensagem {
+            color: darkred;
+            min-height: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Caderno de Receitas</h1>
+
+    <h2>Nova receita</h2>
+    <form id="formulario">
+        <input type="text" id="nome" placeholder="Nome da receita">
+        <input type="text" id="categoria" placeholder="Categoria">
+        <input type="number" id="tempo_preparo" placeholder="Tempo (min)">
+        <button type="submit">Cadastrar</button>
+    </form>
+    <p id="mensagem"></p>
+
+    <h2>Receitas</h2>
+    <ul id="lista"></ul>
+
+    <script>
+        const API = "/api/receitas/";
+        const lista = document.getElementById("lista");
+        const formulario = document.getElementById("formulario");
+        const mensagem = document.getElementById("mensagem");
+
+        async function carregarReceitas() {
+            const resposta = await fetch(API);
+            const dados = await resposta.json();
+
+            lista.innerHTML = "";
+            for (const receita of dados.receitas) {
+                const item = document.createElement("li");
+                item.textContent = receita.nome + " - " + receita.categoria
+                    + " (" + receita.tempo_preparo + " min)";
+
+                if (receita.favorita) {
+                    item.textContent += " [favorita]";
+                    item.className = "favorita";
+                }
+
+                const botaoFavoritar = document.createElement("button");
+                botaoFavoritar.textContent =
+                    receita.favorita ? "Desfavoritar" : "Favoritar";
+                botaoFavoritar.onclick = () => alterarFavorita(receita);
+
+                const botaoExcluir = document.createElement("button");
+                botaoExcluir.textContent = "Excluir";
+                botaoExcluir.onclick = () => excluirReceita(receita.id);
+
+                item.append(botaoFavoritar, botaoExcluir);
+                lista.appendChild(item);
+            }
+        }
+
+        formulario.addEventListener("submit", async (evento) => {
+            evento.preventDefault();
+
+            const tempoValor = document.getElementById("tempo_preparo").value;
+            const novaReceita = {
+                nome: document.getElementById("nome").value,
+                categoria: document.getElementById("categoria").value,
+                tempo_preparo: tempoValor === "" ? "" : Number(tempoValor),
+            };
+
+            const resposta = await fetch(API, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(novaReceita),
+            });
+
+            if (resposta.status === 201) {
+                mensagem.textContent = "";
+                formulario.reset();
+                carregarReceitas();
+            } else {
+                const dados = await resposta.json();
+                mensagem.textContent = dados.erro;
+            }
+        });
+
+        async function alterarFavorita(receita) {
+            await fetch(API + receita.id + "/", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ favorita: !receita.favorita }),
+            });
+            carregarReceitas();
+        }
+
+        async function excluirReceita(id) {
+            if (!confirm("Excluir esta receita?")) {
+                return;
+            }
+            await fetch(API + id + "/", { method: "DELETE" });
+            carregarReceitas();
+        }
+
+        carregarReceitas();
+    </script>
+</body>
+</html>
