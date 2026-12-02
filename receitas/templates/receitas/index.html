@@ -14,6 +14,16 @@
             padding: 6px;
             margin: 4px 4px 4px 0;
         }
+        textarea {
+            display: block;
+            width: 100%;
+            max-width: 520px;
+            height: 80px;
+            padding: 6px;
+            margin: 6px 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
         button {
             padding: 6px 10px;
             margin-left: 6px;
@@ -24,6 +34,12 @@
         }
         .favorita {
             font-weight: bold;
+        }
+        .preparo {
+            margin: 4px 0 6px 0;
+            white-space: pre-line;
+            font-weight: normal;
+            color: #333;
         }
         #mensagem {
             color: darkred;
@@ -39,6 +55,7 @@
         <input type="text" id="nome" placeholder="Nome da receita">
         <input type="text" id="categoria" placeholder="Categoria">
         <input type="number" id="tempo_preparo" placeholder="Tempo (min)">
+        <textarea id="modo_preparo" placeholder="Ingredientes e modo de preparo"></textarea>
         <button type="submit">Cadastrar</button>
     </form>
     <p id="mensagem"></p>
@@ -76,7 +93,11 @@
                 botaoExcluir.textContent = "Excluir";
                 botaoExcluir.onclick = () => excluirReceita(receita.id);
 
-                item.append(botaoFavoritar, botaoExcluir);
+                const textoPreparo = document.createElement("p");
+                textoPreparo.className = "preparo";
+                textoPreparo.textContent = receita.modo_preparo || "Sem modo de preparo.";
+
+                item.append(textoPreparo, botaoFavoritar, botaoExcluir);
                 lista.appendChild(item);
             }
         }
@@ -89,6 +110,7 @@
                 nome: document.getElementById("nome").value,
                 categoria: document.getElementById("categoria").value,
                 tempo_preparo: tempoValor === "" ? "" : Number(tempoValor),
+                modo_preparo: document.getElementById("modo_preparo").value,
             };
 
             const resposta = await fetch(API, {

@@ -13,6 +13,7 @@ def receita_para_dict(receita):
         "nome": receita.nome,
         "categoria": receita.categoria,
         "tempo_preparo": receita.tempo_preparo,
+        "modo_preparo": receita.modo_preparo,
         "favorita": receita.favorita,
     }
 
@@ -56,7 +57,7 @@ def receitas(request):
         if dados is None:
             return JsonResponse({"erro": "JSON inválido."}, status=400)
 
-        for campo in ["nome", "categoria", "tempo_preparo"]:
+        for campo in ["nome", "categoria", "tempo_preparo", "modo_preparo"]:
             if _campo_vazio(dados.get(campo)):
                 return JsonResponse(
                     {"erro": f"O campo {campo} é obrigatório."}, status=400
@@ -80,6 +81,7 @@ def receitas(request):
             nome=str(dados["nome"]).strip(),
             categoria=str(dados["categoria"]).strip(),
             tempo_preparo=tempo,
+            modo_preparo=str(dados["modo_preparo"]).strip(),
             favorita=favorita,
         )
         return JsonResponse(receita_para_dict(receita), status=201)
@@ -124,6 +126,13 @@ def receita_detalhe(request, id):
                     status=400,
                 )
             receita.tempo_preparo = tempo
+
+        if "modo_preparo" in dados:
+            if _campo_vazio(dados["modo_preparo"]):
+                return JsonResponse(
+                    {"erro": "O campo modo_preparo não pode ficar vazio."}, status=400
+                )
+            receita.modo_preparo = str(dados["modo_preparo"]).strip()
 
         if "favorita" in dados:
             if not isinstance(dados["favorita"], bool):

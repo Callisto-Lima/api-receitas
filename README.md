@@ -36,7 +36,7 @@ Senha: `admin123`
 ## Organização do código
 
 - `config/` — configurações do projeto Django (`settings.py`, `urls.py`)
-- `receitas/models.py` — model `Receita` (`nome`, `categoria`, `tempo_preparo`, `favorita`)
+- `receitas/models.py` — model `Receita` (`nome`, `categoria`, `tempo_preparo`, `modo_preparo`, `favorita`)
 - `receitas/admin.py` — registro do model no painel administrativo
 - `receitas/views.py` — views da API em JSON e view da página inicial
 - `receitas/urls.py` — rotas da página (`/`) e da API (`/api/receitas/`)
