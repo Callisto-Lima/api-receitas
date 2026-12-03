@@ -55,7 +55,8 @@
         <input type="text" id="nome" placeholder="Nome da receita">
         <input type="text" id="categoria" placeholder="Categoria">
         <input type="number" id="tempo_preparo" placeholder="Tempo (min)">
-        <textarea id="modo_preparo" placeholder="Ingredientes e modo de preparo"></textarea>
+        <textarea id="ingredientes" placeholder="Ingredientes (ex.: 3 ovos, 2 xícaras de farinha...)"></textarea>
+        <textarea id="modo_preparo" placeholder="Modo de preparo"></textarea>
         <button type="submit">Cadastrar</button>
     </form>
     <p id="mensagem"></p>
@@ -93,11 +94,17 @@
                 botaoExcluir.textContent = "Excluir";
                 botaoExcluir.onclick = () => excluirReceita(receita.id);
 
+                const textoIngredientes = document.createElement("p");
+                textoIngredientes.className = "preparo";
+                textoIngredientes.textContent = "Ingredientes: "
+                    + (receita.ingredientes || "Não informados.");
+
                 const textoPreparo = document.createElement("p");
                 textoPreparo.className = "preparo";
-                textoPreparo.textContent = receita.modo_preparo || "Sem modo de preparo.";
+                textoPreparo.textContent = "Modo de preparo: "
+                    + (receita.modo_preparo || "Não informado.");
 
-                item.append(textoPreparo, botaoFavoritar, botaoExcluir);
+                item.append(textoIngredientes, textoPreparo, botaoFavoritar, botaoExcluir);
                 lista.appendChild(item);
             }
         }
@@ -110,6 +117,7 @@
                 nome: document.getElementById("nome").value,
                 categoria: document.getElementById("categoria").value,
                 tempo_preparo: tempoValor === "" ? "" : Number(tempoValor),
+                ingredientes: document.getElementById("ingredientes").value,
                 modo_preparo: document.getElementById("modo_preparo").value,
             };
 
